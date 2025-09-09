@@ -66,8 +66,11 @@ def compute_total(items: Iterable[Item], discount: DiscountPolicy | None = None)
     if not (0.0 <= discount_value <= subtotal):
         raise AssertionError("discount must be in [0, subtotal]")
 
-    taxed = (subtotal - discount_value) * (1.0 + TAX_RATE)
-    assert taxed >= 0.0, "post: total must be >= 0"
+    pre_tax = subtotal - discount_value
+    if pre_tax < 0.0:  
+        raise ValueError("post: pre-tax must be >= 0")
+    tax_multiplier = 1.0 + TAX_RATE
+    taxed = pre_tax * tax_multiplier
     return round(taxed, 2)
 
 
